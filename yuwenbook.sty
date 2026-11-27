@@ -1,0 +1,436 @@
+%% ============================================================
+%%  yuwenbook.sty —— 人教版《语文》必修/选修上册 课文版式
+%%  参照：第60—61页《梦游天姥吟留别》、第1—2页《沁园春·长沙》
+%%  编译：xelatex    单位：bp（1/72 in，与 PDF 坐标一致）
+%%
+%%  字体：若设置 \ywfontdir 且在目录中存在这些 ttf，则优先用文件；
+%%        否则回退到系统字体名（用户安装的方正/思源字体）。
+%%        在 \usepackage{yuwenbook} 之前写：
+%%           \def\ywfontdir{D:/path/to/fonts/}
+%%
+%%  用法：
+%%    \begin{ywpage}
+%%      \ywlessonno{8}\ywtitle{梦游天姥吟留别}{a}\ywauthor{李白}
+%%      \begin{ywtext}  ……诗文……  \end{ywtext}
+%%      \ywbottom{\ywnote{a}{……}\ywnote{b}{……}}   % 贴页底的双栏注文
+%%    \end{ywpage}
+%%  说明：教材按页排版，一页一个 ywpage；正文超出会自行溢出到下一页。
+%% ============================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{yuwenbook}[2026/10/31 v3.0 语文教材课文版式]
+
+\RequirePackage{fontspec}
+\RequirePackage{xeCJK}
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{xcolor}
+
+\providecommand*\ywfontdir{}
+
+\makeatletter
+
+%============================================================
+% 一、颜色
+%============================================================
+\definecolor{ywbrown}{HTML}{AF6B5C}   % 标题褐红
+\definecolor{ywink}{HTML}{231F20}     % 正文黑
+
+%============================================================
+% 二、字体
+%============================================================
+\newcommand*\yw@find[2]{%
+  \let\yw@fnd\relax
+  \@for\yw@fc:=#1\do{\ifx\yw@fnd\relax\IfFontExistsTF{\yw@fc}{\edef\yw@fnd{\yw@fc}}{}\fi}%
+  \ifx\yw@fnd\relax\PackageError{yuwenbook}{no usable font: #1}{}\fi
+  \expandafter\let\csname yw@f@#2\endcsname\yw@fnd}
+
+% \ywdefcjk{\宏}{文件基名}{别名}{回退字体名列表}
+\newcommand*\ywdefcjk[4]{%
+  \let\yw@ff\relax
+  \ifx\ywfontdir\@empty\else
+    \IfFileExists{\ywfontdir#2.ttf}{\def\yw@ff{#2}}{}%
+  \fi
+  \ifx\yw@ff\relax
+    \yw@find{#4}{#3}%
+    \yw@newcjk@sys#1{\csname yw@f@#3\endcsname}%
+  \else
+    \yw@newcjk@file#1{#2}%
+  \fi}
+\def\yw@newcjk@file#1#2{\newCJKfontfamily#1[Path=\ywfontdir,Extension=.ttf]{#2}}
+\def\yw@newcjk@sys#1#2{\newCJKfontfamily#1{#2}}
+
+% \ywdeflatin{\宏}{文件基名}{别名}{回退字体名列表}
+\newcommand*\ywdeflatin[4]{%
+  \let\yw@ff\relax
+  \ifx\ywfontdir\@empty\else
+    \IfFileExists{\ywfontdir#2.ttf}{\def\yw@ff{#2}}{}%
+  \fi
+  \ifx\yw@ff\relax
+    \yw@find{#4}{#3}%
+    \yw@newlat@sys#1{\csname yw@f@#3\endcsname}%
+  \else
+    \yw@newlat@file#1{#2}%
+  \fi}
+\def\yw@newlat@file#1#2{\newfontfamily#1[Path=\ywfontdir,Extension=.ttf]{#2}}
+\def\yw@newlat@sys#1#2{\newfontfamily#1{#2}}
+
+\ywdefcjk\ywSong {FZSSJW_GB1-0}     {song} {FZShuSong-Z01,SimSun,STSong,FandolSong}
+\let\yw@main@file\yw@ff
+\ywdefcjk\ywSongT{FZZHUNYSK_GBK1-0} {title}{FZZHUNYSK--GBK1-0,STZhongsong,SimSun}
+\ywdefcjk\ywFang {FZFSJW_GB1-0}     {fang} {FangSong,STFangsong,FandolFang}
+\ywdefcjk\ywKai  {FZKTJW_GB1-0}     {kai}  {KaiTi,STKaiti,FandolKai}
+\ywdefcjk\ywHei  {FZLTZHK_GBK1-0}   {hei}  {FZLanTingHei-R-GBK,FZLTZHK--GBK1-0,SimHei,STXihei}
+\ywdefcjk\ywNumH {FZZDXJW_GB1-0}    {numh} {FZLTZHK--GBK1-0,SimHei,SimSun}
+\ywdefcjk\ywNumT {FZZHUNYSJW_GB1-0} {numt} {FZZHUNYSK--GBK1-0,STZhongsong,SimSun}
+\ywdeflatin\ywNum{XYMKME_TimesNewRomanPSMT}{latin}{Times New Roman,Times,Latin Modern Roman}
+\let\yw@lat@file\yw@ff
+% 拼音：参考稿用 NEU-XT（只含部分字母），此处回退 Times，字形接近且覆盖全
+\ywdeflatin\ywPy {NEU-XT-unavailable}{py}   {Times New Roman,Times,Latin Modern Roman}
+
+\ifx\yw@main@file\relax
+  \edef\yw@tmp{\noexpand\setCJKmainfont{\csname yw@f@song\endcsname}}\yw@tmp
+\else
+  \edef\yw@tmp{\noexpand\setCJKmainfont[Path=\ywfontdir,Extension=.ttf]{\yw@main@file}}\yw@tmp
+\fi
+\ifx\yw@lat@file\relax
+  \edef\yw@tmp{\noexpand\setmainfont{\csname yw@f@latin\endcsname}}\yw@tmp
+\else
+  \edef\yw@tmp{\noexpand\setmainfont[Path=\ywfontdir,Extension=.ttf]{\yw@lat@file}}\yw@tmp
+\fi
+
+% 汉字间距：参考稿每字步进 12.24—12.84bp（InDesign 逐行调整字距），
+% TeX 用可伸缩 \CJKglue 由两端对齐均摊，余量接近。
+\newcommand*\ywbodyglue{\hskip 0.02em plus 0.07em minus 0.07em}
+\newcommand*\ywnoteglue{\hskip\z@ plus 0.35em minus 0.10em}
+\xeCJKsetup{CJKglue=\ywbodyglue, CJKecglue={\hskip 0pt}, PunctStyle=plain}
+
+%============================================================
+% 三、版面（全部来自参考 PDF 实测）
+%============================================================
+\newlength\ywtextw   \setlength\ywtextw{472.5bp}   % 版心宽 60→532.5
+\newlength\ywtextht  \setlength\ywtextht{705.1bp}  % 版心高 60→765.1
+\newlength\ywmargin  \setlength\ywmargin{60bp}
+\newlength\ywbodyw   \setlength\ywbodyw{418bp}     % 正文块宽
+\newlength\ywbodyind \setlength\ywbodyind{27.25bp}% 正文块左缩进（版心内居中）
+\newcommand*\ywbodycenter{\setlength\ywbodyind{\dimexpr(\ywtextw-\ywbodyw)/2\relax}}% 正文块在版心内居中
+\ywbodycenter
+\AtBeginDocument{\ywbodycenter}% 文档内若单独改 \ywbodyw，居中自动跟上
+\newlength\ywbodyindt\setlength\ywbodyindt{24bp}   % 首行缩进 2 字
+\newlength\ywcolw    \setlength\ywcolw{215.5bp}    % 注文栏宽（60→275.5）
+\newlength\ywcolgap  \setlength\ywcolgap{36.86bp}  % 栏间
+\newlength\ywnotew   \setlength\ywnotew{467.86bp}  % 注文块宽 60→527.86
+\newlength\ywcolind  \setlength\ywcolind{14.01bp}  % 注文续行缩进
+\newlength\ywmarkbox \setlength\ywmarkbox{14.01bp} % 注文圈码占位（= 续行缩进）
+\newlength\ywrulew   \setlength\ywrulew{144bp}     % 注文横线长
+\newlength\ywbodylead\setlength\ywbodylead{21bp}
+\newlength\ywnotelead\setlength\ywnotelead{15bp}
+\newlength\ywruleadj \setlength\ywruleadj{18.01bp} % 横线顶→注文首行基线（实测）
+\newlength\ywfollead\setlength\ywfollead{33bp}
+
+\geometry{paperwidth=595.28bp,paperheight=841.89bp,
+  left=\ywmargin,top=\ywmargin,textwidth=\ywtextw,textheight=\ywtextht,
+  headheight=0pt,headsep=0pt,footskip=39.9bp,nomarginpar}
+\setlength\parindent{0pt}\setlength\parskip{0pt}
+\setlength\topskip{0pt}\setlength\lineskip{0pt}\setlength\lineskiplimit{0pt}
+\pagestyle{fancy}
+\fancyhf{}\renewcommand\headrulewidth{0pt}\renewcommand\footrulewidth{0pt}
+
+\newcommand*\yw@bodyfont{\fontsize{12bp}{21bp}\selectfont}
+\newcommand*\yw@notefont{\fontsize{9bp}{15bp}\selectfont}
+
+%============================================================
+% 四之一、圈码自动识别：正文里直接写 ①②③… 即可
+%============================================================
+\RequirePackage{newunicodechar}
+\newif\if@yw@innotes \@yw@innotesfalse
+\newif\if@yw@intitle \@yw@intitlefalse
+\newcommand*\yw@circ[1]{%
+  \if@yw@innotes\yw@notestart{#1}\else
+    \if@yw@intitle\ywmt{#1}\else\ywm{#1}\fi
+  \fi}
+% 注文里遇到圈码 = 起一条新注（段首圈码 + 悬挂缩进）
+\newcommand*\yw@notestart[1]{%
+  \par\penalty-50\noindent
+  \hangindent=\ywcolind \hangafter\@ne
+  \ywnm{#1}}
+\newunicodechar{①}{\yw@circ{a}}\newunicodechar{②}{\yw@circ{b}}
+\newunicodechar{③}{\yw@circ{c}}\newunicodechar{④}{\yw@circ{d}}
+\newunicodechar{⑤}{\yw@circ{e}}\newunicodechar{⑥}{\yw@circ{f}}
+\newunicodechar{⑦}{\yw@circ{g}}\newunicodechar{⑧}{\yw@circ{h}}
+\newunicodechar{⑨}{\yw@circ{i}}\newunicodechar{⑩}{\yw@circ{j}}
+\newunicodechar{⑪}{\yw@circ{k}}\newunicodechar{⑫}{\yw@circ{l}}
+\newunicodechar{⑬}{\yw@circ{m}}\newunicodechar{⑭}{\yw@circ{n}}
+\newunicodechar{⑮}{\yw@circ{o}}\newunicodechar{⑯}{\yw@circ{p}}
+\newunicodechar{⑰}{\yw@circ{q}}\newunicodechar{⑱}{\yw@circ{r}}
+\newunicodechar{⑲}{\yw@circ{s}}\newunicodechar{⑳}{\yw@circ{t}}
+
+%============================================================
+% 四、圈码
+%============================================================
+% 参考稿用 RopeSequenceNumberST-R（a=①,b=②…），字体可用时直接排，
+% 否则用 TikZ 画圆圈（直径、位置仍按实测）。
+\newif\if@yw@markfont \@yw@markfontfalse
+\def\yw@markfile{RBNQWV_RopeSequenceNumberST-R}
+\ifx\ywfontdir\@empty\else
+  \IfFileExists{\ywfontdir\yw@markfile.ttf}{%
+    \@yw@markfonttrue
+    \newfontfamily\ywMark[Path=\ywfontdir,Extension=.ttf]{\yw@markfile}}{}%
+\fi
+\if@yw@markfont\else
+  \RequirePackage{tikz}
+  % 字母 → 数字：a=1 … t=20（回退方案里圈里要放阿拉伯数字，不是字母）
+  \def\yw@md@a{1}\def\yw@md@b{2}\def\yw@md@c{3}\def\yw@md@d{4}
+  \def\yw@md@e{5}\def\yw@md@f{6}\def\yw@md@g{7}\def\yw@md@h{8}
+  \def\yw@md@i{9}\def\yw@md@j{10}\def\yw@md@k{11}\def\yw@md@l{12}
+  \def\yw@md@m{13}\def\yw@md@n{14}\def\yw@md@o{15}\def\yw@md@p{16}
+  \def\yw@md@q{17}\def\yw@md@r{18}\def\yw@md@s{19}\def\yw@md@t{20}
+  \newcommand*\yw@markdigit[1]{\csname yw@md@#1\endcsname}
+  \newcommand*\ywcirc[2]{%
+    \tikz[baseline=(ywc.south),inner sep=0pt,outer sep=0pt,line width=0.3bp]{%
+      \node[circle,draw=ywink,minimum size=\dimexpr#1-0.3bp\relax,
+            inner sep=0pt,outer sep=0pt,
+            font=\ywNum\fontsize{\dimexpr(#1-0.3bp)*56/100\relax}{\dimexpr(#1-0.3bp)*56/100\relax}\selectfont]
+        (ywc){\yw@markdigit{#2}};}}
+\fi
+
+\if@yw@markfont
+  % 圆墨迹高 = 0.9717em（yMin −0.1094em）；7bp 时墨高 6.80bp，宽 7.25bp
+  % 正文注码：圈底在基线上方 4.81bp → 上移 4.81+0.766=5.576bp
+  \newcommand*\yw@mark[3]{\raisebox{#1}{\ywMark\fontsize{#2}{#2}\selectfont #3}}%
+  \newcommand*\ywm[1]{\hbox{\yw@mark{5.576bp}{7bp}{#1}}}%
+  \newcommand*\ywmt[1]{\kern1.4bp\hbox{\yw@mark{12.81bp}{7bp}{#1}}\kern0.5bp}%
+  \newcommand*\ywnm[1]{\makebox[\ywmarkbox][l]{\yw@mark{0bp}{9bp}{#1}}}%
+\else
+  \newcommand*\ywm[1]{\hbox to 7.25bp{\kern1.73bp\smash{\raisebox{4.81bp}{\ywcirc{6.78bp}{#1}}}\hss}}%
+  \newcommand*\ywmt[1]{\kern1.4bp\smash{\raisebox{12.04bp}{\ywcirc{6.78bp}{#1}}}\kern0.5bp}%
+  \newcommand*\ywnm[1]{\makebox[\ywmarkbox][l]{\raisebox{-0.96bp}{\ywcirc{8.76bp}{#1}}}}%
+\fi
+
+% 拼音
+\newcommand*\ywpy[1]{{\ywPy #1}}
+
+%============================================================
+% 五、整页盒
+%============================================================
+\newsavebox\yw@body
+\newif\if@yw@hasnotes \@yw@hasnotesfalse
+\newsavebox\yw@notes
+
+\newenvironment{ywpage}{%
+  \par\@yw@hasnotesfalse
+  \setbox\yw@body\vbox\bgroup
+    \hsize=\ywtextw
+    \ywSong\yw@bodyfont
+    \parindent\z@\parskip\z@\leftskip\z@\rightskip\z@
+    \topskip\z@\lineskiplimit\z@\lineskip\z@
+}{%
+  \egroup
+  \vbox to \ywtextht{%
+    \box\yw@body
+    \if@yw@hasnotes\vfill\box\yw@notes\fi
+  }%
+  \par
+}
+
+%============================================================
+% 六、课文标题区
+%============================================================
+\newlength\yw@gap@top       \setlength\yw@gap@top{5.44bp}
+\newlength\yw@gap@numtitle  \setlength\yw@gap@numtitle{18.80bp}
+\newlength\yw@gap@titleauth \setlength\yw@gap@titleauth{15.27bp}
+\newlength\yw@gap@authbody  \setlength\yw@gap@authbody{42bp}
+
+\newcommand*\ywlessonno[1]{%
+  \par\vspace*{\yw@gap@top}\noindent\hspace*{\ywbodyind}%
+  {\ywNumT\color{ywbrown}\fontsize{24bp}{30bp}\selectfont #1}\par}
+\newcommand*\ywtitle[2]{%
+  \par\vspace*{\yw@gap@numtitle}\noindent\hspace*{\ywbodyind}%
+  \makebox[\ywbodyw][c]{\ywSongT\color{ywbrown}\fontsize{21bp}{25bp}\selectfont
+    \@yw@intitletrue #1\@yw@intitlefalse}\par}
+\newlength\yw@gap@titleonly \setlength\yw@gap@titleonly{46.7bp}
+\newcommand*\ywtitleonly[1]{%
+  \par\vspace*{\yw@gap@titleonly}\noindent\hspace*{\ywbodyind}%
+  \makebox[\ywbodyw][c]{\ywSongT\color{ywbrown}\fontsize{21bp}{25bp}\selectfont
+    \@yw@intitletrue #1\@yw@intitlefalse}\par}
+\newcommand*\ywauthor[1]{%
+  \par\vspace*{\yw@gap@titleauth}\noindent\hspace*{\ywbodyind}%
+  \makebox[\ywbodyw][c]{\ywFang\fontsize{12bp}{14bp}\selectfont #1}\par}
+
+%============================================================
+% 六点五、诗行（唱词/诗词：一行一段，左缩进，右不齐）
+%============================================================
+\newlength\ywverseind \setlength\ywverseind{79.7bp}  % 诗行左缩进（相对正文块）
+\newlength\ywrolelead \setlength\ywrolelead{18bp}
+\newenvironment{ywverse}{%
+  \par\vspace*{\yw@gap@authbody}%
+  \begingroup
+  \ywSong\yw@bodyfont
+  \setlength\leftskip{\dimexpr\ywbodyind+\ywverseind\relax}%
+  \setlength\rightskip{0pt plus 1fil}%
+  \setlength\parindent{0pt}%
+  \setlength\parskip{0pt}%
+  \baselineskip=\ywbodylead
+  \lineskiplimit-1000pt\lineskip\z@
+  \obeylines
+}{%
+  \par\endgroup}
+% 续页诗行：从版心顶部开始（第2页起）
+\newlength\yw@gap@versecont \setlength\yw@gap@versecont{24bp}
+\newenvironment{ywversecont}{%
+  \par\vspace*{\yw@gap@versecont}%
+  \begingroup
+  \ywSong\yw@bodyfont
+  \setlength\leftskip{\dimexpr\ywbodyind+\ywverseind\relax}%
+  \setlength\rightskip{0pt plus 1fil}%
+  \setlength\parindent{0pt}%
+  \setlength\parskip{0pt}%
+  \baselineskip=\ywbodylead
+  \lineskiplimit-1000pt\lineskip\z@
+}{%
+  \par\endgroup}
+
+% 唱词的一行：\ywl{...}
+\newcommand*\ywl[1]{\par\noindent #1}
+% 角色行：\ywrole{云堇}{唱} —— 居中仿宋
+\newcommand*\ywrole[2]{%
+  \par\vspace*{\yw@gap@role}\noindent\hspace*{\ywbodyind}%
+  \makebox[\ywbodyw][c]{\ywFang\fontsize{12bp}{14bp}\selectfont #1\hspace{12bp}#2}\par}
+\newlength\yw@gap@role \setlength\yw@gap@role{21.5bp}
+
+%============================================================
+% 七、正文块
+%============================================================
+\newenvironment{ywtext}[1][\ywbodyind]{%
+  \par\vspace*{\yw@gap@authbody}%
+  \begingroup
+  \setlength\leftskip{#1}%
+  \setlength\rightskip{\dimexpr\ywtextw-#1-\ywbodyw\relax}%
+  \setlength\parindent{\ywbodyindt}%
+  \setlength\parfillskip{0pt plus 1fil}%
+}{%
+  \par\endgroup}
+
+%============================================================
+% 八、学习提示
+%============================================================
+\newlength\yw@studyind  \setlength\yw@studyind{21.5bp}
+\newlength\yw@studyhead \setlength\yw@studyhead{24bp}
+\newlength\yw@studyw    \setlength\yw@studyw{420bp}
+\newlength\yw@skip@study\setlength\yw@skip@study{14bp}
+\newlength\yw@skip@studybody\setlength\yw@skip@studybody{8bp}
+\newenvironment{ywstudy}[1][学习提示]{%
+  \par\vspace*{\yw@skip@study}\noindent\hspace*{\yw@studyhead}%
+  {\ywHei\color{ywbrown}\fontsize{14bp}{17bp}\selectfont #1}\par
+  \vspace*{\yw@skip@studybody}%
+  \begingroup
+  \ywKai\yw@bodyfont
+  \setlength\leftskip{\yw@studyind}%
+  \setlength\rightskip{\dimexpr\ywtextw-\yw@studyind-\yw@studyw\relax}%
+  \setlength\parindent{\ywbodyindt}%
+  \setlength\parfillskip{0pt plus 1fil}%
+}{%
+  \par\endgroup}
+
+%============================================================
+% 九、注文：贴页底，双栏
+%============================================================
+\newsavebox\yw@nbox
+\newsavebox\yw@nl
+\newsavebox\yw@cols
+\newdimen\yw@nh
+\newdimen\yw@ndp
+\newdimen\yw@nht
+\newcount\yw@nlines
+
+% 每条注文独立成段：段间放 \penalty-50，\vsplit 只在注文边界断开。
+% 段内行距由 \baselineskip 保证恒为 15bp（强行把 \lineskiplimit 设负，
+% 遇到高字也只用 \baselineskip，不会插 \lineskip 撑高行距）。
+\newcommand*\ywnote[2]{%
+  \par
+  \hangindent=\ywcolind \hangafter\@ne
+  \noindent\ywnm{#1}#2\par
+  \penalty-50\relax}
+
+% 流式模式：正文按 LaTeX 正常分页，注文贴到“当前/末页”页底
+\newif\if@yw@flow \@yw@flowfalse
+\newlength\yw@need
+\newenvironment{ywflow}{\@yw@flowtrue\par}{\par}
+\newcommand*\yw@place@notes{%
+  \par
+  \yw@need=\dimexpr\ht\yw@notes+\dp\yw@notes+\ywruleadj+8bp\relax
+  \ifdim\dimexpr\pagegoal-\pagetotal\relax<\yw@need
+    \newpage
+    \vbox to \ywtextht{\vfil\box\yw@notes}%
+  \else
+    \vfill
+    \box\yw@notes
+  \fi
+  \eject}%
+
+\newcommand*\ywbottom[1]{%
+  \setbox\yw@nbox\vbox{%
+    \yw@notefont\ywSong
+    \hsize=\ywcolw
+    \parindent\z@\parskip\z@\leftskip\z@\rightskip\z@
+    \baselineskip=\ywnotelead
+    \topskip\z@\lineskip\z@\lineskiplimit-1000pt
+    \def\CJKglue{\ywnoteglue}
+    \@yw@innotestrue
+    \xeCJKsetup{PunctStyle=quanjiao}
+    \parfillskip\z@ plus 1fil
+    #1\par}%
+  % 行数：总高 = (n-1)*15bp + 首行高 + 末行深
+  \settoheight\yw@nht{\yw@notefont\ywSong 国}%
+  \settodepth\yw@ndp{\yw@notefont\ywSong 国}%
+  \yw@nh=\dimexpr\ht\yw@nbox+\dp\yw@nbox-\yw@nht-\yw@ndp\relax
+  \yw@nlines=\z@
+  \loop\ifdim\yw@nh>\z@
+    \advance\yw@nlines by 1
+    \advance\yw@nh by -\ywnotelead
+  \repeat
+  % 半栏高度：n/2 行
+  \yw@nh=\ywnotelead
+  \multiply\yw@nh by \yw@nlines
+  \divide\yw@nh by 2
+  \advance\yw@nh by -5.32bp
+  \splittopskip\z@
+  \ifnum\yw@nlines>8
+    \setbox\yw@nl\vsplit\yw@nbox to \yw@nh
+    \setbox\yw@nl\vbox{\unvbox\yw@nl}%
+    \setbox\yw@nbox\vbox{\unvbox\yw@nbox}%
+    % 两栏按底线对齐（等行数时首行自然齐平）
+    \setbox\yw@cols\hbox to \ywnotew{\vbox{\unvbox\yw@nl}\hfil\vbox{\unvbox\yw@nbox}}%
+  \else
+    \setbox\yw@cols\hbox to \ywnotew{\vbox{\unvbox\yw@nbox}\hss}%
+  \fi
+  \yw@ndp=\dp\yw@cols
+  % 首行高（用栏高对 15bp 取余）
+  \yw@nh=\ht\yw@cols
+  \loop\ifdim\yw@nh>\ywnotelead \advance\yw@nh by -\ywnotelead \repeat
+  \global\setbox\yw@notes\vbox{%
+    \hbox to \ywnotew{\color{ywink}\rule{\ywrulew}{0.3bp}\hss}%
+    \kern\dimexpr\ywruleadj-0.3bp-\yw@nh\relax
+    \box\yw@cols
+    \kern\yw@ndp}%
+  \global\@yw@hasnotestrue
+  \if@yw@flow\yw@place@notes\fi
+}
+
+%============================================================
+% 十、页脚：偶数页「页码 + 文字」，奇数页「文字 + 页码」
+%============================================================
+\def\yw@folio@text{语文\quad 选修上册}
+\def\yw@folio@start{1}
+\newcommand*\ywfolioside[1]{\gdef\yw@folio@text{#1}}
+\newcommand*\ywfoliostart[1]{\gdef\yw@folio@start{#1}}
+\newcommand*\yw@folionum{\the\numexpr\value{page}+\yw@folio@start-1\relax}
+\newcommand*\yw@folionumfont{\ywNumH\raisebox{-1.19bp}{\fontsize{10.5bp}{12bp}\selectfont\yw@folionum}}
+\newcommand*\yw@foliotextfont{\ywSong\fontsize{9bp}{11bp}\selectfont\yw@folio@text}
+\fancyfoot[L]{\ifodd\value{page}\else\yw@folionumfont\hspace{12.18bp}\yw@foliotextfont\fi}
+\fancyfoot[R]{\ifodd\value{page}\yw@foliotextfont\hspace{12.18bp}\yw@folionumfont\fi}
+% 兼容旧接口
+\newcommand*\ywfolio[2]{\ywfolioside{#2}\ywfoliostart{#1}}
+\newcommand*\ywfolioR[2]{\ywfolioside{#1}\ywfoliostart{#2}}
+
+\makeatother
+\endinput

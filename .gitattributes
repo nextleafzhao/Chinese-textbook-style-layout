@@ -1,0 +1,17 @@
+# 默认按文本处理，交给 git 自行判断
+* text=auto
+
+# 源码
+*.tex   text
+*.sty   text
+*.py    text
+*.sh    text
+*.md    text
+*.txt   text
+*.json  text
+
+# 二进制资源
+*.ttf   binary
+*.otf   binary
+*.zip   binary
+*.pdf   binary
