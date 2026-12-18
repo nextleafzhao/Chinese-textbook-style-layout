@@ -17,13 +17,22 @@
 %%  说明：教材按页排版，一页一个 ywpage；正文超出会自行溢出到下一页。
 %% ============================================================
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{yuwenbook}[2026/10/31 v3.0 语文教材课文版式]
+\ProvidesPackage{yuwenbook}[2026/12/18 v3.1 语文教材课文版式]
+\newif\ifyw@lower
+\DeclareOption{lower}{\yw@lowertrue}
+\DeclareOption{upper}{\yw@lowerfalse}
+\ProcessOptions\relax
+\ifyw@lower
+  \input{yuwenbook-lower.def}
+  \expandafter\endinput
+\fi
 
 \RequirePackage{fontspec}
 \RequirePackage{xeCJK}
 \RequirePackage{geometry}
 \RequirePackage{fancyhdr}
 \RequirePackage{xcolor}
+\RequirePackage{tikz}
 
 \providecommand*\ywfontdir{}
 
@@ -34,6 +43,8 @@
 %============================================================
 \definecolor{ywbrown}{HTML}{AF6B5C}   % 标题褐红
 \definecolor{ywink}{HTML}{231F20}     % 正文黑
+\definecolor{ywquotefill}{HTML}{FAEEE9} % 补充引文框底色
+\definecolor{ywquotedot}{HTML}{B0877E}  % 补充引文框虚线
 
 %============================================================
 % 二、字体
@@ -74,18 +85,18 @@
 \def\yw@newlat@file#1#2{\newfontfamily#1[Path=\ywfontdir,Extension=.ttf]{#2}}
 \def\yw@newlat@sys#1#2{\newfontfamily#1{#2}}
 
-\ywdefcjk\ywSong {FZSSJW_GB1-0}     {song} {SimSun,STSong,FandolSong}
+\ywdefcjk\ywSong {FZSSJW_GB1-0}     {song} {SimSun,STSong,FandolSong-Regular.otf}
 \let\yw@main@file\yw@ff
-\ywdefcjk\ywSongT{FZZHUNYSK_GBK1-0} {title}{FZZHUNYSK--GBK1-0,STZhongsong,SimSun}
-\ywdefcjk\ywFang {FZFSJW_GB1-0}     {fang} {FangSong,STFangsong,FandolFang}
-\ywdefcjk\ywKai  {FZKTJW_GB1-0}     {kai}  {KaiTi,STKaiti,FandolKai}
-\ywdefcjk\ywHei  {FZLTZHK_GBK1-0}   {hei}  {FZLanTingHei-R-GBK,FZLTZHK--GBK1-0,SimHei,STXihei}
-\ywdefcjk\ywNumH {FZZDXJW_GB1-0}    {numh} {FZLTZHK--GBK1-0,SimHei,SimSun}
-\ywdefcjk\ywNumT {FZZHUNYSJW_GB1-0} {numt} {FZZHUNYSK--GBK1-0,STZhongsong,SimSun}
-\ywdeflatin\ywNum{XYMKME_TimesNewRomanPSMT}{latin}{Times New Roman,Times,Latin Modern Roman}
+\ywdefcjk\ywSongT{FZZHUNYSK_GBK1-0} {title}{FZZHUNYSK--GBK1-0,STZhongsong,SimSun,FandolSong-Bold.otf}
+\ywdefcjk\ywFang {FZFSJW_GB1-0}     {fang} {FangSong,STFangsong,FandolFang-Regular.otf}
+\ywdefcjk\ywKai  {FZKTJW_GB1-0}     {kai}  {KaiTi,STKaiti,FandolKai-Regular.otf}
+\ywdefcjk\ywHei  {FZLTZHK_GBK1-0}   {hei}  {FZLanTingHei-R-GBK,FZLTZHK--GBK1-0,SimHei,STXihei,FandolHei-Regular.otf}
+\ywdefcjk\ywNumH {FZZDXJW_GB1-0}    {numh} {FZLTZHK--GBK1-0,SimHei,SimSun,FandolHei-Regular.otf}
+\ywdefcjk\ywNumT {FZZHUNYSJW_GB1-0} {numt} {FZZHUNYSK--GBK1-0,STZhongsong,SimSun,FandolSong-Bold.otf}
+\ywdeflatin\ywNum{XYMKME_TimesNewRomanPSMT}{latin}{Times New Roman,Times,Latin Modern Roman,lmroman10-regular.otf}
 \let\yw@lat@file\yw@ff
 % 拼音：参考稿用 NEU-XT（只含部分字母），此处回退 Times，字形接近且覆盖全
-\ywdeflatin\ywPy {NEU-XT-unavailable}{py}   {Times New Roman,Times,Latin Modern Roman}
+\ywdeflatin\ywPy {NEU-XT-unavailable}{py}   {Times New Roman,Times,Latin Modern Roman,lmroman10-regular.otf}
 
 \ifx\yw@main@file\relax
   \edef\yw@tmp{\noexpand\setCJKmainfont{\csname yw@f@song\endcsname}}\yw@tmp
@@ -431,6 +442,35 @@
 % 兼容旧接口
 \newcommand*\ywfolio[2]{\ywfolioside{#2}\ywfoliostart{#1}}
 \newcommand*\ywfolioR[2]{\ywfolioside{#1}\ywfoliostart{#2}}
+
+%============================================================
+% 十一、补充引文框
+%============================================================
+\newcommand\ywquotebox[1]{%
+  \par\vspace{26bp}%
+  \noindent\hspace*{21.5bp}\begin{tikzpicture}
+    \node[
+      draw=ywquotedot,
+      fill=ywquotefill,
+      rounded corners=9bp,
+      line width=1.1bp,
+      line cap=round,
+      dash pattern=on 0.1bp off 3.2bp,
+      inner xsep=30bp,
+      inner ysep=15bp,
+      text width=354bp,
+      align=left
+    ] {%
+      \begingroup
+      \ywKai\fontsize{11bp}{18bp}\selectfont
+      \setlength{\parindent}{0pt}%
+      \setlength{\parskip}{0pt}%
+      \setlength{\leftskip}{0pt}%
+      \setlength{\rightskip}{0pt}%
+      #1%
+      \endgroup
+    };
+  \end{tikzpicture}\par}
 
 \makeatother
 \endinput

@@ -1,0 +1,17 @@
+\documentclass[12pt]{article}
+\newcommand{\YWFontTable}{fonts/fonts}
+\makeatletter
+\def\input@path{{../../}}
+\makeatother
+\usepackage[lower]{yuwenbook}
+
+% 本书字体子集；只在本目录登记，不进入 src/common/fonts.tex。
+\setCJKmainfont[Path=../../_fonts/lower/practice-jianyuling/,Extension=.otf]{practice-song}
+\setmainfont[Path=../../_fonts/lower/practice-jianyuling/,Extension=.otf]{practice-song}
+
+\begin{document}
+\ywPoemTitleSetup{YWInk}{18bp}{22bp}{20bp}{28bp}
+\renewcommand{\YWNoteMarkSize}{10bp}
+\renewcommand{\YWNoteHang}{11.05bp}
+\input{content}
+\end{document}

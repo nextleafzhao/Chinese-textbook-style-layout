@@ -1,0 +1,621 @@
+% 语义化语文书版式层：内容只描述标题、正文、注释，不描述坐标。
+% 与复刻层 preamble.tex 分离；本文件不加载 common/fonts.tex。
+
+\RequirePackage{geometry}
+\RequirePackage{fontspec}
+\RequirePackage{xeCJK}
+\RequirePackage{xeCJKfntef}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{multicol}
+\RequirePackage{fancyhdr}
+\RequirePackage{eso-pic}
+\RequirePackage{tikz}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
+
+\geometry{
+  paperwidth=210mm,
+  paperheight=297mm,
+  left=67.272bp,
+  right=72.004bp,
+  top=58bp,
+  bottom=60bp,
+  headheight=0pt,
+  headsep=0pt,
+  footskip=18bp
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\definecolor{YWInk}{HTML}{231F20}
+\definecolor{YWAccent}{HTML}{AF6B5C}
+\definecolor{YWQuoteFill}{HTML}{F5EBE6}
+
+% 本书字体表：只登记本书用到的字体；默认使用 TeX Live 自带字体。
+\newcommand{\YWEmpty}{}
+\providecommand{\YWFontTable}{}
+\ifx\YWFontTable\YWEmpty\else\input{\YWFontTable}\fi
+
+\ifdefined\YWSerif\else
+  \newCJKfontfamily\YWSerif{FandolSong-Regular.otf}
+\fi
+\ifdefined\YWSerifBold\else
+  \newCJKfontfamily\YWSerifBold{FandolSong-Bold.otf}
+\fi
+\ifdefined\YWTitleFont\else
+  \newCJKfontfamily\YWTitleFont{FandolSong-Bold.otf}
+\fi
+\ifdefined\YWSectionTitleFont\else
+  \let\YWSectionTitleFont\YWTitleFont
+\fi
+\ifdefined\YWBlockTitleFont\else
+  \newCJKfontfamily\YWBlockTitleFont{FandolHei-Bold.otf}
+\fi
+\ifdefined\YWAuthorFont\else
+  \newCJKfontfamily\YWAuthorFont{FandolFang-Regular.otf}
+\fi
+\ifdefined\YWKai\else
+  \newCJKfontfamily\YWKai{FandolKai-Regular.otf}
+\fi
+\ifdefined\YWQuoteFont\else
+  \let\YWQuoteFont\YWKai
+\fi
+\ifdefined\YWUnitIntroFont\else
+  \let\YWUnitIntroFont\YWSerif
+\fi
+\ifdefined\YWProseFont\else
+  \let\YWProseFont\YWSerif
+\fi
+\ifdefined\YWBodyFont\else
+  \let\YWBodyFont\YWSerif
+\fi
+\newcommand{\ywBodyFont}[1]{\renewcommand{\YWBodyFont}{#1}}
+\newcommand{\ywProseFont}[1]{\renewcommand{\YWProseFont}{#1}}
+\ifdefined\YWMarkFont\else
+  \newfontfamily\YWMarkFont{HaranoAjiMincho-Regular.otf}
+\fi
+
+\setCJKmainfont{FandolSong-Regular.otf}
+\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{%
+  \IfFileExists{texgyretermes-regular.otf}{\setmainfont{texgyretermes-regular.otf}}{%
+    \setmainfont{lmroman10-regular.otf}}}
+
+\newcommand{\YWPageBackground}{}
+\newcommand{\ywSetBackground}[1]{\renewcommand{\YWPageBackground}{#1}}
+\AddToShipoutPictureBG{%
+  \ifx\YWPageBackground\YWEmpty\else
+    \includegraphics[width=\paperwidth,height=\paperheight]{\YWPageBackground}%
+  \fi
+}
+
+% 注释序号：正文中的上标。宽度可按书覆盖，用于对齐原版行宽。
+\newcommand{\YWMarkWidth}{6.5bp}
+\newcommand{\ywMark}[2][9.25bp]{\makebox[\dimexpr#1*9/10\relax][l]{\kern-2.5bp\raisebox{6.9bp}{\YWMarkFont\fontsize{#1}{#1}\selectfont #2}}}
+% 课文标题后的注号：固定黑色，不随标题颜色。
+\newcommand{\ywTitleMark}[2][10.5bp]{%
+  \raisebox{#1}{{\YWMarkFont\fontsize{9.25bp}{9.25bp}\selectfont\color{YWInk}#2}}%
+}
+% 诗句中的有意空格。
+\newcommand{\ywGap}[1]{\hspace{#1}}
+
+% 页级接口：页顶追加留白、课文序号、页内插图。
+% 只影响当前页，不改变整本书的版心。
+\newcommand{\ywPageTop}[1]{\vspace*{#1}}
+\ifdefined\YWLessonNumberFont\else
+  \let\YWLessonNumberFont\YWTitleFont
+\fi
+\newcommand{\YWLessonNumberSize}{24bp}
+\newcommand{\ywLessonNumberAt}[3]{%
+  \AddToShipoutPictureFG*{%
+    \put(#1,#2){\makebox[0pt][l]{\color{YWAccent}%
+      {\YWLessonNumberFont\fontsize{\YWLessonNumberSize}{\YWLessonNumberSize}\selectfont #3}}}%
+  }%
+}
+\newcommand{\ywLessonNumber}[1]{\ywLessonNumberAt{67.272bp}{761.5bp}{#1}}
+\newcommand{\ywPageRule}[4]{%
+  \AddToShipoutPictureFG*{%
+    \put(#1,#2){\tikz\draw[YWInk, line width=#4] (0,0) -- (#3,0);}%
+  }%
+}
+\newcommand{\ywPageArt}[5]{%
+  \AddToShipoutPictureBG*{%
+    \put(#1,#2){\includegraphics[width=#3,height=#4]{#5}}%
+  }%
+}
+\newcommand{\ywPageText}[4]{%
+  \AddToShipoutPictureBG*{%
+    \put(#1,#2){\makebox[0pt][l]{{\YWNoteFont\fontsize{#3}{#3}\selectfont\color{YWInk}#4}}}%
+  }%
+}
+
+% 栏目题头：只用于章节开头，放在正文流里，不是页眉。
+% 栏目名只写一次，标题和页脚共用；图标可选。
+\newcommand{\YWSectionName}{}
+\newcommand{\YWSectionIcon}{}
+\newcommand{\ywSectionName}[1]{\renewcommand{\YWSectionName}{#1}}
+\newcommand{\ywSectionIcon}[1]{\renewcommand{\YWSectionIcon}{#1}}
+\newcommand{\YWSectionTitleIndent}{0bp}
+\newcommand{\ywSectionTitleIndent}[1]{\renewcommand{\YWSectionTitleIndent}{#1}}
+\newcommand{\YWSectionTitleTop}{6bp}
+\newcommand{\ywSectionTitleTop}[1]{\renewcommand{\YWSectionTitleTop}{#1}}
+\newcommand{\ywSectionTitle}[1][\YWSectionName]{%
+  \par\vspace*{\YWSectionTitleTop}\noindent
+  \ifx\YWSectionIcon\YWEmpty\else
+    \includegraphics[height=23bp]{\YWSectionIcon}\hspace{11bp}%
+  \fi
+  \hspace*{\YWSectionTitleIndent}%
+  {\YWSectionTitleFont\fontsize{21bp}{25bp}\selectfont\color{YWAccent}#1}%
+  \par\vspace{6bp}%
+}
+
+% 二级板块标题：学习提示、助读·赏析等；原版是左侧圆图标 + 14bp 黑体 + 右侧点线。
+\newcommand{\YWBlockIcon}{}
+\newcommand{\ywBlockIcon}[1]{\renewcommand{\YWBlockIcon}{#1}}
+\newcommand{\YWDotGlyph}{{\tikz\fill[YWAccent] (0,0) circle (0.7bp);}}
+\newcommand{\YWDotFill}{%
+  \leavevmode
+  \cleaders\hbox to 4.24bp{\hss\raisebox{2.8bp}{\YWDotGlyph}\hss}\hfill
+}
+\newcommand{\ywBlockTitle}[1]{%
+  \par\vspace{6bp}\noindent
+  \hspace*{5.45bp}%
+  \ifx\YWBlockIcon\YWEmpty\else
+    \raisebox{-5.7bp}{\includegraphics[height=22.8bp]{\YWBlockIcon}}\hspace{12bp}%
+  \fi
+  {\YWBlockTitleFont\fontsize{14bp}{16.5bp}\selectfont\color{YWAccent}#1}%
+  \hspace{13.5bp}\YWDotFill\mbox{}\par\vspace{0bp}%
+}
+
+% 第一单元页型：单元扉页、讲解/赏析正文、引文和插图。
+\newcommand{\ywUnitTitle}[1]{%
+  \par\noindent
+  {\YWTitleFont\fontsize{31.5bp}{31.5bp}\selectfont\color{YWAccent}#1\par}%
+  \vspace{18bp}%
+}
+
+\newcommand{\YWUnitIntroLeft}{0bp}
+\newcommand{\YWUnitIntroRight}{0bp}
+\newcommand{\YWUnitIntroTop}{6bp}
+\newcommand{\ywUnitIntroSetup}[3]{%
+  \renewcommand{\YWUnitIntroLeft}{#1}%
+  \renewcommand{\YWUnitIntroRight}{#2}%
+  \renewcommand{\YWUnitIntroTop}{#3}%
+}
+\newenvironment{ywUnitIntro}{%
+  \par\vspace*{\YWUnitIntroTop}%
+  \leftskip=\YWUnitIntroLeft
+  \rightskip=\YWUnitIntroRight
+  \YWUnitIntroFont\fontsize{13bp}{24bp}\selectfont
+  \setlength{\parindent}{2em}%
+  \setlength{\parskip}{0pt}%
+}{%
+  \par
+}
+
+\newcommand{\YWProseSize}{12bp}
+\newcommand{\YWProseLeading}{21bp}
+\newcommand{\ywProseSetup}[2]{%
+  \renewcommand{\YWProseSize}{#1}%
+  \renewcommand{\YWProseLeading}{#2}%
+}
+
+\newenvironment{ywProse}{%
+  \par
+  \YWProseFont\fontsize{\YWProseSize}{\YWProseLeading}\selectfont
+  \setlength{\parindent}{2em}%
+  \setlength{\parskip}{0pt}%
+}{%
+  \par
+}
+
+\newenvironment{ywQuote}{%
+  \par\vspace{6bp}%
+  \YWSerif\fontsize{10.5bp}{18bp}\selectfont
+  \setlength{\parindent}{2em}%
+  \setlength{\parskip}{0pt}%
+}{%
+  \par\vspace{6bp}%
+}
+
+% 可选虚线引文框：用于“学习提示”后成组引文；不是每个板块都有。
+% 外框 420bp 宽，左/右内边距 22/17bp，上下 17.6/18bp，楷体 10.5bp/21bp。
+\newenvironment{ywQuoteBox}{%
+  \par\begingroup
+  \leftskip=16.741bp
+  \begin{tcolorbox}[
+    enhanced,
+    width=420bp,
+    colback=YWQuoteFill,
+    colframe=YWAccent,
+    boxrule=1bp,
+    arc=13bp,
+    rounded corners,
+    frame hidden,
+    overlay={\draw[YWAccent, dashed, dash pattern=on 0bp off 3.1bp, line width=1bp, line cap=round, rounded corners=13bp]
+      (frame.south west) rectangle (frame.north east);},
+    left=21bp,
+    right=16bp,
+    top=17.6bp,
+    bottom=18bp,
+    boxsep=0pt,
+    before skip=41bp,
+    after skip=0bp,
+    fontupper=\YWQuoteFont\fontsize{10.5bp}{21bp}\selectfont,
+    before upper={\xeCJKsetup{PunctStyle=plain}\renewcommand{\CJKglue}{\hskip 0bp plus 0.6bp minus 0.2bp}},
+    halign=justify
+  ]%
+}{%
+  \end{tcolorbox}\par
+  \endgroup
+}
+
+% 框内单条引文：正文首行缩进两字，出处右对齐；条目之间不额外加空行。
+\newcommand{\ywQuoteItem}[2]{%
+  \par
+  \begingroup
+  \setlength{\parindent}{2em}%
+  #1\par
+  \endgroup
+  \begingroup
+  \setlength{\parindent}{0pt}%
+  \noindent\hfill #2\par
+  \endgroup
+}
+% 引文逐行固定：\ywQuoteLine 两端对齐至框内宽，\ywQuoteLineLast 保持自然行宽。
+\newcommand{\ywQuoteLine}[2]{%
+  \par\begingroup
+  \setlength{\parindent}{0pt}%
+  \noindent\hspace*{#1}#2\parfillskip=0pt\par
+  \endgroup
+}
+\newcommand{\ywQuoteLineLast}[2]{%
+  \par\begingroup
+  \setlength{\parindent}{0pt}%
+  \noindent\hspace*{#1}#2\par
+  \endgroup
+}
+\newcommand{\ywQuoteSource}[1]{%
+  \par\begingroup
+  \setlength{\parindent}{0pt}%
+  \noindent\hfill #1\par
+  \endgroup
+}
+
+\newcommand{\ywFigure}[3][\linewidth]{%
+  \begin{center}
+    \includegraphics[width=#1]{#2}\\[2bp]
+    {\YWSerif\fontsize{9bp}{14bp}\selectfont\color{YWInk}#3\par}
+  \end{center}
+}
+
+\newcommand{\YWPoemIndent}{0pt}
+\newcommand{\YWPoemWidth}{\linewidth}
+\newcommand{\YWPoemTitleShift}{0pt}
+\newcommand{\ywPoemLayout}[2]{%
+  \renewcommand{\YWPoemIndent}{#1}%
+  \renewcommand{\YWPoemWidth}{#2}%
+}
+\newcommand{\ywPoemTitleShift}[1]{\renewcommand{\YWPoemTitleShift}{#1}}
+
+\newcommand{\YWPoemTitleColor}{YWInk}
+\newcommand{\YWPoemTitleSize}{18bp}
+\newcommand{\YWPoemTitleLeading}{22bp}
+\newcommand{\YWPoemTitleTop}{20bp}
+\newcommand{\YWPoemTitleBottom}{10bp}
+\newcommand{\ywPoemTitleSetup}[5]{%
+  \renewcommand{\YWPoemTitleColor}{#1}%
+  \renewcommand{\YWPoemTitleSize}{#2}%
+  \renewcommand{\YWPoemTitleLeading}{#3}%
+  \renewcommand{\YWPoemTitleTop}{#4}%
+  \renewcommand{\YWPoemTitleBottom}{#5}%
+}
+
+\newcommand{\ywPoemTitle}[1]{%
+  \par\vspace*{\YWPoemTitleTop}%
+  \noindent\hspace*{\dimexpr\YWPoemIndent+\YWPoemTitleShift\relax}%
+  \begin{minipage}[t]{\YWPoemWidth}\centering
+    {\YWTitleFont\fontsize{\YWPoemTitleSize}{\YWPoemTitleLeading}\selectfont\color{\YWPoemTitleColor}#1\par}
+  \end{minipage}\par
+  \vspace{\YWPoemTitleBottom}%
+}
+
+\newcommand{\YWPoemAuthorGap}{12bp}
+\newcommand{\ywPoemAuthorGap}[1]{\renewcommand{\YWPoemAuthorGap}{#1}}
+\newcommand{\YWPoemAuthorSize}{12bp}
+\newcommand{\YWPoemAuthorLeading}{15bp}
+\newcommand{\ywPoemAuthorSetup}[2]{%
+  \renewcommand{\YWPoemAuthorSize}{#1}%
+  \renewcommand{\YWPoemAuthorLeading}{#2}%
+}
+
+\newcommand{\ywPoemAuthor}[1]{%
+  \noindent\hspace*{\dimexpr\YWPoemIndent+\YWPoemTitleShift\relax}%
+  \begin{minipage}[t]{\YWPoemWidth}\centering
+    {\YWAuthorFont\fontsize{\YWPoemAuthorSize}{\YWPoemAuthorLeading}\selectfont\color{YWInk}#1\par}
+  \end{minipage}\par
+  \vspace{\YWPoemAuthorGap}%
+}
+
+% 诗句：一行一段，整栏居中；栏宽可用 \ywPoemLayout 对齐原版。
+\newcommand{\YWPoemSize}{12bp}
+\newcommand{\YWPoemLeading}{21bp}
+\newcommand{\ywPoemSetup}[2]{%
+  \renewcommand{\YWPoemSize}{#1}%
+  \renewcommand{\YWPoemLeading}{#2}%
+}
+
+\newenvironment{ywPoemBody}{%
+  \par
+  \noindent\hspace*{\YWPoemIndent}%
+  \begin{minipage}[t]{\YWPoemWidth}\centering
+    \YWBodyFont\fontsize{\YWPoemSize}{\YWPoemLeading}\selectfont
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{0pt}%
+}{%
+  \end{minipage}
+  \par
+}
+
+% 左对齐诗句：原版部分课文按“奇行缩进、偶行顶格”排，行首缩进由内容显式给。
+\newenvironment{ywPoemBodyLeft}{%
+  \par
+  \noindent\hspace*{\YWPoemIndent}%
+  \begin{minipage}[t]{\YWPoemWidth}\raggedright
+    \YWBodyFont\fontsize{\YWPoemSize}{\YWPoemLeading}\selectfont
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{0pt}%
+}{%
+  \end{minipage}
+  \par
+}
+
+% 诗句块：句与句左对齐，整块按最宽行居中。
+\newenvironment{ywPoemBodyBlock}{%
+  \par\begingroup
+  \YWBodyFont\fontsize{\YWPoemSize}{\YWPoemLeading}\selectfont
+  \begin{center}%
+  \begin{tabular}{@{}l@{}}%
+}{%
+  \end{tabular}%
+  \end{center}%
+  \endgroup
+  \par
+}
+
+% 成段正文：按整栏排，首行缩进两字，两端对齐；用于原版按段落而非逐行排的课文。
+\newcommand{\YWTextParindent}{2em}
+\newcommand{\ywTextParindent}[1]{\renewcommand{\YWTextParindent}{#1}}
+% 成段正文的字距：原版按页微调字距以取行宽，可逐页覆盖。
+\newcommand{\YWTextTracking}{0bp}
+\newcommand{\ywTextTracking}[1]{\renewcommand{\YWTextTracking}{#1}}
+\newenvironment{ywTextBody}{%
+  \par
+  \noindent\hspace*{\YWPoemIndent}%
+  \begin{minipage}[t]{\YWPoemWidth}%
+    \YWBodyFont\fontsize{\YWPoemSize}{\YWPoemLeading}\selectfont
+    \xeCJKsetup{CJKecglue={\hskip 0pt},PunctStyle=plain}%
+    \renewcommand{\CJKglue}{\hskip\YWTextTracking plus 0.1bp minus 0.1bp}%
+    \setlength{\parindent}{\YWTextParindent}%
+    \setlength{\parskip}{0pt}%
+}{%
+  \end{minipage}
+  \par
+}
+
+% 定行正文：每行按原版行断开，行内可微调字距并两端对齐；用于分行固定的课文。
+% \ywTextLine 对齐到栏右，\ywTextLineLast 保持自然行宽（段末行）。
+\newenvironment{ywTextLines}{%
+  \par
+  \noindent\hspace*{\YWPoemIndent}%
+  \begin{minipage}[t]{\YWPoemWidth}%
+    \YWBodyFont\fontsize{\YWPoemSize}{\YWPoemLeading}\selectfont
+    \xeCJKsetup{CJKecglue={\hskip 0pt},PunctStyle=plain}%
+    \renewcommand{\CJKglue}{\hskip\YWTextTracking plus 0.45bp minus 0.45bp}%
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{0pt}%
+    \setlength{\parfillskip}{0pt plus 1fil}%
+}{%
+  \end{minipage}
+  \par
+}
+\newcommand{\ywTextLine}[2]{%
+  \par\noindent\hspace*{#1}#2\parfillskip=0pt\par
+}
+\newcommand{\ywTextLineT}[3]{%
+  \par\begingroup
+  \renewcommand{\CJKglue}{\hskip #2 plus 0.45bp minus 0.45bp}%
+  \noindent\hspace*{#1}#3\parfillskip=0pt\par
+  \endgroup
+}
+\newcommand{\ywTextLineLast}[2]{%
+  \par\noindent\hspace*{#1}\mbox{#2}\par
+}
+% 自然行宽 + 指定字距：用于原版分行已定、只需逐行微调字距的段落。
+\newcommand{\ywTextLineLastT}[3]{%
+  \par\begingroup
+  \renewcommand{\CJKglue}{\hskip #2 plus 0.1bp minus 0.1bp}%
+  \noindent\hspace*{#1}\mbox{#3}\par
+  \endgroup
+}
+
+% 注释上方细分隔线：可指定起点与长度。
+\newcommand{\ywRule}[2]{%
+  \par\noindent\hspace*{#1}\rule{#2}{0.5bp}\par
+}
+\newcommand{\YWCommentaryTop}{10bp}
+\newcommand{\ywCommentaryTop}[1]{\renewcommand{\YWCommentaryTop}{#1}}
+\newcommand{\YWCommentaryTracking}{0bp}
+\newcommand{\ywCommentaryTracking}[1]{\renewcommand{\YWCommentaryTracking}{#1}}
+\newenvironment{ywCommentary}{%
+  \par\vspace{\YWCommentaryTop}%
+  \YWKai\fontsize{12bp}{21bp}\selectfont
+  \renewcommand{\CJKglue}{\hskip\YWCommentaryTracking plus 0.1bp minus 0.1bp}%
+  \setlength{\parindent}{2em}%
+  \setlength{\parskip}{0pt}%
+}{%
+  \par
+}
+
+% 板块标题后的正文：原版为 12bp/21bp 楷体，正文左边界 84.013bp，首行缩进 18bp。
+% 标题与正文间距按原版收紧，避免再叠一次 ywCommentary 的上间距。
+\newenvironment{ywBlockBody}{%
+  \par\vspace{6bp}%
+  \YWKai\fontsize{12bp}{21bp}\selectfont
+  \leftskip=16.741bp
+  \rightskip=19.259bp
+  \setlength{\parindent}{1.5em}%
+  \setlength{\parskip}{0pt}%
+}{%
+  \par
+}
+
+% 注释：默认 9bp/15bp，两栏，排在正文之后；上间距由页级参数控制。
+\newcommand{\YWNoteSize}{9bp}
+\newcommand{\YWNoteLeading}{15bp}
+\newcommand{\YWNoteMarkSize}{9.25bp}
+\newcommand{\YWNotesTop}{6bp}
+\newcommand{\YWNotesParskip}{0pt}
+\newcommand{\YWNotesVShift}{0bp}
+\newcommand{\YWNotesTracking}{0bp}
+\newcommand{\YWNoteHang}{1.2em}
+\newcommand{\YWNotesIndent}{0bp}
+\newcommand{\YWNotesWidthExtra}{0bp}
+\newcommand{\YWNotesColumnSep}{18bp}
+\newcommand{\YWNotesColumns}{2}
+\newcommand{\ywNotesColumns}[1]{\renewcommand{\YWNotesColumns}{#1}}
+\newcommand{\ywNotesSetup}[2]{%
+  \renewcommand{\YWNotesIndent}{#1}%
+  \renewcommand{\YWNotesWidthExtra}{#2}%
+}
+\newcommand{\ywNotesColumnSep}[1]{\renewcommand{\YWNotesColumnSep}{#1}}
+\newcommand{\ywNoteSetup}[2]{%
+  \renewcommand{\YWNoteSize}{#1}%
+  \renewcommand{\YWNoteLeading}{#2}%
+}
+\newcommand{\ywNotesTop}[1]{\renewcommand{\YWNotesTop}{#1}}
+\newcommand{\ywNotesParskip}[1]{\renewcommand{\YWNotesParskip}{#1}}
+\newcommand{\ywNotesVShift}[1]{\renewcommand{\YWNotesVShift}{#1}}
+\newcommand{\ywNotesTracking}[1]{\renewcommand{\YWNotesTracking}{#1}}
+
+\ifdefined\YWNoteFont\else
+  \let\YWNoteFont\YWSerif
+\fi
+
+\newenvironment{ywNotes}{%
+  \par\vspace{\dimexpr\YWNotesTop+\YWNotesVShift\relax}%
+  \noindent\hspace*{\YWNotesIndent}%
+  \begin{minipage}{\dimexpr\linewidth+\YWNotesWidthExtra\relax}%
+  \setlength{\columnsep}{\YWNotesColumnSep}%
+  \ifnum\YWNotesColumns=1
+    \begin{multicols}{1}
+  \else
+    \begin{multicols}{2}
+  \fi
+    \YWNoteFont\fontsize{\YWNoteSize}{\YWNoteLeading}\selectfont
+    \renewcommand{\CJKglue}{\hskip\YWNotesTracking plus 0.1bp minus 0.1bp}%
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{\YWNotesParskip}%
+}{%
+  \end{multicols}
+  \end{minipage}%
+  \par
+}
+
+\newenvironment{ywNotesOne}[1]{%
+  \par\vspace{\dimexpr\YWNotesTop+\YWNotesVShift\relax}%
+  \noindent\hspace*{\YWNotesIndent}%
+  \begin{minipage}{#1}%
+    \YWNoteFont\fontsize{\YWNoteSize}{\YWNoteLeading}\selectfont
+    \renewcommand{\CJKglue}{\hskip\YWNotesTracking plus 0.1bp minus 0.1bp}%
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{\YWNotesParskip}%
+}{%
+  \end{minipage}%
+  \par
+}
+
+% 单条注释：不可拆分的盒子，跨栏/跨页不拆条。
+% 无段间距模式下按行数补偿盒间 glue，使换行注之后与单行注之后共用同一行距网格。
+\newcount\YWNoteLines
+\newcommand{\ywNote}[2]{%
+  \noindent\begin{minipage}[t]{\linewidth}%
+  \hangindent=\YWNoteHang\hangafter=1
+  {\YWMarkFont\fontsize{\YWNoteMarkSize}{\YWNoteMarkSize}\selectfont #1}\hspace{1.05bp}#2\par
+  \global\YWNoteLines=\prevgraf
+  \end{minipage}\par
+  \ifdim\YWNotesParskip=0pt
+    \ifnum\YWNoteLines>1
+      \ifdim\YWNoteLeading>10bp
+        \vspace{\dimexpr\YWNoteLeading-10bp\relax}%
+      \fi
+    \fi
+  \fi
+}
+\newcommand{\ywNoteBreak}{\columnbreak}
+% 注释跨栏续排：内容接上一栏末条，栏顶另起，不再重复序号。
+\newcommand{\ywNoteCont}[1]{%
+  \par\noindent\hangindent=1.2em\hangafter=1\hspace*{1.2em}#1\par
+}
+
+% 页脚：奇数页栏目名 + 页码；偶数页页码 + 书名。
+% 未设置书名时保持旧的单侧页脚，避免单页示例被改变。
+\newcommand{\YWFooterText}{}
+\newcommand{\ywFooterText}[1]{\renewcommand{\YWFooterText}{#1}}
+\newcommand{\YWBookTitle}{}
+\newcommand{\ywBookTitle}[1]{\renewcommand{\YWBookTitle}{#1}}
+\ifdefined\YWFooterPageFont\else
+  \newcommand{\YWFooterPageFont}{}
+  \let\YWFooterPageFont\YWSerif
+\fi
+\ifdefined\YWFooterPageSize\else
+  \newcommand{\YWFooterPageSize}{9bp}
+\fi
+\newcommand{\ywFooterPageSetup}[2]{%
+  \renewcommand{\YWFooterPageFont}{#1}%
+  \renewcommand{\YWFooterPageSize}{#2}%
+}
+\ifdefined\YWFooterFont\else
+  \let\YWFooterFont\YWSerif
+\fi
+\newcommand{\YWFooterNumBox}{22.7bp}
+\newcommand{\ywFooterNumBox}[1]{\renewcommand{\YWFooterNumBox}{#1}}
+\newcommand{\YWFooter}{%
+  {\YWFooterFont\fontsize{9bp}{9bp}\selectfont\color{YWInk}%
+   \ifx\YWFooterText\YWEmpty\ifx\YWSectionName\YWEmpty\else\YWSectionName\fi\else\YWFooterText\fi}%
+  {\YWFooterPageFont\fontsize{\YWFooterPageSize}{9bp}\selectfont\color{YWInk}%
+   \makebox[\YWFooterNumBox][r]{\thepage}}%
+}
+\newcommand{\YWFooterNumRaise}{0bp}
+\newcommand{\ywFooterNumRaise}[1]{\renewcommand{\YWFooterNumRaise}{#1}}
+\newcommand{\YWFooterEvenIndent}{0bp}
+\newcommand{\ywFooterEvenIndent}[1]{\renewcommand{\YWFooterEvenIndent}{#1}}
+\newcommand{\YWFooterEvenGap}{6bp}
+\newcommand{\ywFooterEvenGap}[1]{\renewcommand{\YWFooterEvenGap}{#1}}
+\newcommand{\YWFooterEvenNumBox}{18.8bp}
+\newcommand{\ywFooterEvenNumBox}[1]{\renewcommand{\YWFooterEvenNumBox}{#1}}
+\newcommand{\YWFooterRightOverhang}{12bp}
+\newcommand{\ywFooterRightOverhang}[1]{\renewcommand{\YWFooterRightOverhang}{#1}}
+\newcommand{\YWFooterEven}{%
+  \raisebox{\YWFooterNumRaise}{%
+  \hspace*{\YWFooterEvenIndent}%
+  {\YWFooterPageFont\fontsize{\YWFooterPageSize}{9bp}\selectfont\color{YWInk}%
+   \makebox[\YWFooterEvenNumBox][l]{\thepage}}%
+  {\YWFooterFont\fontsize{9bp}{9bp}\selectfont\color{YWInk}\YWBookTitle}}%
+}
+\fancyfoot[L]{%
+  \ifodd\value{page}\else
+    \ifx\YWBookTitle\YWEmpty\else\YWFooterEven\fi
+  \fi
+}
+\fancyfoot[R]{%
+  \ifodd\value{page}\YWFooter\else
+    \ifx\YWBookTitle\YWEmpty\YWFooter\fi
+  \fi
+  \hspace*{-\YWFooterRightOverhang}%
+}
+\fancyfoot[C]{}
+\fancyhead{}

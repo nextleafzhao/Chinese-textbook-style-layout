@@ -13,9 +13,20 @@
 %    · 注文自动贴本页页底、排双栏；正文超出一页会自动续页
 % ============================================================
 \documentclass[12pt]{article}
-\usepackage{yuwenbook}
+\def\ywfontdir{_fonts/markonly/}
+% 默认保持上册版式；取消下一行注释即可使用选择性必修下册模板。
+\newif\ifywlower
+% \ywlowertrue
+\ifywlower
+  \usepackage[lower]{yuwenbook}
+\else
+  \usepackage{yuwenbook}
+\fi
 
 \begin{document}
+\ifywlower
+  \input{templates/lower/content}
+\else
 
 % 页脚文字（偶数页在左、奇数页在右）与起始页码
 \ywfolioside{语文\quad 必修上册}
@@ -61,4 +72,5 @@
 }
 
 \end{ywflow}
+\fi
 \end{document}

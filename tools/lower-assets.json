@@ -1,0 +1,182 @@
+[
+  {
+    "source": "src/books/unit1/fonts/fsjw-u1.ttf",
+    "target": "_fonts/lower/unit1/fsjw-u1.ttf",
+    "sha256": "4edcbf19caaf6ee4f8794328312776672676de6e827590e32b38a1bffd029574"
+  },
+  {
+    "source": "src/books/unit1/fonts/zysky-u1.ttf",
+    "target": "_fonts/lower/unit1/zysky-u1.ttf",
+    "sha256": "e6ebfd8f4c563ed2398db0e1071ab4d5d16138b3fe2965cbfa21b4951fbf740e"
+  },
+  {
+    "source": "src/books/unit1/fonts/rope.ttf",
+    "target": "_fonts/lower/unit1/rope.ttf",
+    "sha256": "5fc706553a1df197c8a5f75c851bbc8294a4a8e4414208572c61191250c19edc"
+  },
+  {
+    "source": "src/books/unit1/fonts/zysjw-u1.ttf",
+    "target": "_fonts/lower/unit1/zysjw-u1.ttf",
+    "sha256": "82e78259e1fe0ad58555a5e95a7bdf0a96b79197ef23af4a8bb898d3fd514601"
+  },
+  {
+    "source": "src/books/unit1/fonts/ssk-u1.ttf",
+    "target": "_fonts/lower/unit1/ssk-u1.ttf",
+    "sha256": "c54225bd88a2cd6d5864058b4eb2237f9c8cf7e2ecedf911a2d15400592c1386"
+  },
+  {
+    "source": "src/books/unit1/fonts/kt-u1.ttf",
+    "target": "_fonts/lower/unit1/kt-u1.ttf",
+    "sha256": "02005ebd78350c66daae993c11c8bad1da3706003d6e64fc04993dbffc8fa018"
+  },
+  {
+    "source": "src/books/unit1/fonts/dx-u1.ttf",
+    "target": "_fonts/lower/unit1/dx-u1.ttf",
+    "sha256": "fc0164531a54b415b90e85d54905abf4d2d943e8c430a060e3607fad5f75b35d"
+  },
+  {
+    "source": "src/books/unit1/fonts/ltz-u1.ttf",
+    "target": "_fonts/lower/unit1/ltz-u1.ttf",
+    "sha256": "27fc759aac4b5f53b8d491ef12cbeba4afc37052045ea3ede2926aba30b24216"
+  },
+  {
+    "source": "src/books/unit1/fonts/marknoto.ttf",
+    "target": "_fonts/lower/unit1/marknoto.ttf",
+    "sha256": "bc7f03b9b6fab60697547e2748467e6e7a63431a2218b61bc98fea0eeee1981b"
+  },
+  {
+    "source": "src/books/unit1/fonts/ssjw-u1.ttf",
+    "target": "_fonts/lower/unit1/ssjw-u1.ttf",
+    "sha256": "3a2d38ba99455fe9cb865fb743c7377740a299381e4a1e5bcf942134549b9eda"
+  },
+  {
+    "source": "src/books/unit1/img/art-p15.png",
+    "target": "_assets/lower/unit1/art-p15.png",
+    "sha256": "6fbd45af715c033377bf4224208aa8de5dc6f71ed5b537237497d7ac8e16243d"
+  },
+  {
+    "source": "src/books/unit1/img/art-p04.png",
+    "target": "_assets/lower/unit1/art-p04.png",
+    "sha256": "3146da9b20fdfe8ec1fef91f219080b7b9e2be12dfcfbc7699dada3a9464a5cb"
+  },
+  {
+    "source": "src/books/unit1/img/art-p17.png",
+    "target": "_assets/lower/unit1/art-p17.png",
+    "sha256": "c0e072bf6bf9bde42f37ef5fd89aa6f0213ef1abaeb52be21ae890838d89c46c"
+  },
+  {
+    "source": "src/books/unit1/img/art-p18.png",
+    "target": "_assets/lower/unit1/art-p18.png",
+    "sha256": "b44dc291f3e28aab7855fc986fc3bdd1a7f95ca50599fd999ac538cec1684bcf"
+  },
+  {
+    "source": "src/books/unit1/img/block-mark.png",
+    "target": "_assets/lower/unit1/block-mark.png",
+    "sha256": "ab076e5ff01b11f36d7fa9abcb8b826deb3103b358eb074f77038c0c01c24450"
+  },
+  {
+    "source": "src/books/poem/fonts/zysjw-poem-full.ttf",
+    "target": "_fonts/lower/poem/zysjw-poem-full.ttf",
+    "sha256": "d0615fe945be84e3d29cf763870f8be08c5d5f810cb956b08e68cfa99b07b0cd"
+  },
+  {
+    "source": "src/books/poem/fonts/kt-poem-full.ttf",
+    "target": "_fonts/lower/poem/kt-poem-full.ttf",
+    "sha256": "a0cb383e0d35fa93fea08ebf34ec50076c4f3255978830bff17cba5344466c61"
+  },
+  {
+    "source": "src/books/poem/fonts/rope.ttf",
+    "target": "_fonts/lower/poem/rope.ttf",
+    "sha256": "5fc706553a1df197c8a5f75c851bbc8294a4a8e4414208572c61191250c19edc"
+  },
+  {
+    "source": "src/books/poem/fonts/fsjw-poem-full.ttf",
+    "target": "_fonts/lower/poem/fsjw-poem-full.ttf",
+    "sha256": "21c0796705be91499e7226ef008085d5b0217b4ed095db14ac2b737c8db2e28e"
+  },
+  {
+    "source": "src/books/poem/fonts/dx-poem-full.ttf",
+    "target": "_fonts/lower/poem/dx-poem-full.ttf",
+    "sha256": "00b20562b87668fe4990688f7e36fb3ea17b47bfb261d6f02b588f268213003f"
+  },
+  {
+    "source": "src/books/poem/fonts/ssjw-poem-full.ttf",
+    "target": "_fonts/lower/poem/ssjw-poem-full.ttf",
+    "sha256": "e21970af9e96d1b42e50ba422174813aedbeec5996b4b06c4c7c6588e73d55d2"
+  },
+  {
+    "source": "src/books/poem/fonts/zysky-poem-full.ttf",
+    "target": "_fonts/lower/poem/zysky-poem-full.ttf",
+    "sha256": "93639504b2d57ab6592d95ef64f1798edc2e6d0b982ea96e1f6c06243369b6be"
+  },
+  {
+    "source": "src/books/practice-jianyuling/fonts/practice-kai.otf",
+    "target": "_fonts/lower/practice-jianyuling/practice-kai.otf",
+    "sha256": "0fa49ee2d6883a9f17c610ecc3e10830238b1c1b4db30e26cd363269166be4c2"
+  },
+  {
+    "source": "src/books/practice-jianyuling/fonts/practice-song.otf",
+    "target": "_fonts/lower/practice-jianyuling/practice-song.otf",
+    "sha256": "a37b3bcb9c92f28dc918c82dfe1af591597f785b9eabbc7a6986c0c0c688880b"
+  },
+  {
+    "source": "src/books/practice-jianyuling/fonts/practice-song-bold.otf",
+    "target": "_fonts/lower/practice-jianyuling/practice-song-bold.otf",
+    "sha256": "6fefce5fff3d52ae521c93ac23f0a44f056667b9ad251b2b69ac3378b6e844a0"
+  },
+  {
+    "source": "src/books/practice-jianyuling/img/section-mark.png",
+    "target": "_assets/lower/practice-jianyuling/section-mark.png",
+    "sha256": "bf1ff878c09b30914e6367bc9dc9004462f18e29a8450697443f01e96a9206d2"
+  },
+  {
+    "source": "src/books/practice-jianyuling/img/block-mark.png",
+    "target": "_assets/lower/practice-jianyuling/block-mark.png",
+    "sha256": "ab076e5ff01b11f36d7fa9abcb8b826deb3103b358eb074f77038c0c01c24450"
+  },
+  {
+    "source": "template/img/section-mark.png",
+    "target": "_assets/lower/template/section-mark.png",
+    "sha256": "bf1ff878c09b30914e6367bc9dc9004462f18e29a8450697443f01e96a9206d2"
+  },
+  {
+    "source": "template/img/block-mark.png",
+    "target": "_assets/lower/template/block-mark.png",
+    "sha256": "ab076e5ff01b11f36d7fa9abcb8b826deb3103b358eb074f77038c0c01c24450"
+  },
+  {
+    "source": "src/bg/u1/p01.png",
+    "target": "_assets/lower/bg/u1/p01.png",
+    "sha256": "8cfd48ecd7f6f93fa3ba762b71fb49cae928fe6d140e290154ba3acc5218ca59"
+  },
+  {
+    "source": "src/bg/poem/p01.png",
+    "target": "_assets/lower/bg/poem/p01.png",
+    "sha256": "51fda631de0c3567f2271be25127753d84c3ce484be691cd3fda63aefc11f427"
+  },
+  {
+    "source": "src/bg/poem/p02.png",
+    "target": "_assets/lower/bg/poem/p02.png",
+    "sha256": "c81de15ea4f25603af724d1d31a16516c5db0fe30d2f7eede47ff5d4a72f1e96"
+  },
+  {
+    "source": "src/bg/poem/p03.png",
+    "target": "_assets/lower/bg/poem/p03.png",
+    "sha256": "a4f916a59d3f9399f0ba238de48fab50a50705a8e9feeed9a61aad2fb4d6c15d"
+  },
+  {
+    "source": "src/bg/poem/p04.png",
+    "target": "_assets/lower/bg/poem/p04.png",
+    "sha256": "73b2faab27a984f7732a8bffb4956fc46690dc5a96e5c90856fefd3eaff4d98d"
+  },
+  {
+    "source": "baseline/unit1.pdf",
+    "target": "_assets/lower/baseline/unit1.pdf",
+    "sha256": "f2992478ea08801809a81744ce12eb9f6307a4509f6e86a91fedf280d1981a20"
+  },
+  {
+    "source": "baseline/poem.pdf",
+    "target": "_assets/lower/baseline/poem.pdf",
+    "sha256": "91413c9e8e43343c0454274e4392b9169489a2acd030081a139be2ed41918db3"
+  }
+]

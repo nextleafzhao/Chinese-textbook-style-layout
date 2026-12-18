@@ -28,3 +28,8 @@ __pycache__/
 
 Thumbs.db
 .DS_Store
+
+# 下册复刻使用本地导入的素材；生成 PDF 不入库。
+/_fonts/lower/
+/_assets/lower/
+/books/*/main.pdf
